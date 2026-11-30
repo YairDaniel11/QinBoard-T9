@@ -42,7 +42,7 @@ jobs:
 
       - name: Set version from run number
         run: |
-          VERSION_NAME="7.${{ github.run_number }}"
+          VERSION_NAME="8.$((${{ github.run_number }} - 11))"
           sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" build.gradle
           sed -i "s/versionName '[^']*'/versionName '${VERSION_NAME}'/" build.gradle
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
