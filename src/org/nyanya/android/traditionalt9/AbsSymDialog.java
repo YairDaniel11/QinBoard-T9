@@ -144,7 +144,7 @@ public abstract class AbsSymDialog extends Dialog implements
 
 	private void updateButtons() {
 		// set page number text
-		setTitle(String.format("%s\t\t%s", getTitleText(),
+		setTitle(String.format("%s  %s", getTitleText(),
 				context.getResources().getString(R.string.symbol_page, pagenum, getMaxPage())));
 		// update button labels
 		int symbx = pageoffset;

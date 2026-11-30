@@ -71,6 +71,14 @@ public class SymbolDialog extends AbsSymDialog {
 		"🌎", "📷", "🎤", "🎧", "📺", "🔋", "🔧", "💊", "💉", "🎓"
 	};
 
+	// extra icons used only to fill the last page when the device cannot draw some of ICONS
+	private static final String[] SPARE_ICONS = {
+		"🐸", "🐯", "🐨", "🐙", "🐳", "🐬", "🐧", "🐥", "🐠", "🐌",
+		"🌸", "🌺", "🌴", "🌵", "🍄", "🍒", "🍑", "🍍", "🍆", "🌽",
+		"🎸", "🎹", "🎬", "🎯", "🎲", "🎨", "🚀", "🚢", "🚓", "🚑",
+		"🚒", "🏥", "🏦", "🏪", "📝", "📅", "📌", "📡", "🔊", "🔭"
+	};
+
 	private static final String PREFS = "qb_symbol_usage";
 
 	private boolean icons = false;
@@ -83,6 +91,13 @@ public class SymbolDialog extends AbsSymDialog {
 		List<String> out = new ArrayList<String>();
 		for (String s : new LinkedHashSet<String>(Arrays.asList(base))) {
 			if (drawable(paint, s)) {
+				out.add(s);
+			}
+		}
+		// keep the last page full: no empty buttons
+		for (int i = 0; out.size() % 10 != 0 && i < SPARE_ICONS.length; i++) {
+			String s = SPARE_ICONS[i];
+			if (!out.contains(s) && drawable(paint, s)) {
 				out.add(s);
 			}
 		}
