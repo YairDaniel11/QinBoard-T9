@@ -120,4 +120,12 @@
 	<string name="keyboard_status_default">שלב 2: בחר ב-QinBoard T9 כמקלדת הראשית להקלדה.</string>
 	<string name="keyboard_status_done">✓ QinBoard T9 מוגדרת כמקלדת ברירת המחדל.</string>
 	<string name="add_word_button">הוסף</string>
+	<!-- הכתבה: לחיצה ארוכה על 0 במצבי טקסט -->
+	<string name="dictation_listening">מקשיב… (לחיצה ארוכה על 0 עוצרת)</string>
+	<string name="dictation_nothing">לא נשמע כלום</string>
+	<string name="dictation_busy">שירות הדיבור עסוק, נסו שוב עוד רגע</string>
+	<string name="dictation_failed">ההכתבה נכשלה</string>
+	<string name="dictation_no_service">לא נמצא שירות דיבור. אפשר להתקין את "עוזר אישי" (עובד בלי אינטרנט)</string>
+	<string name="dictation_no_permission">להכתבה צריך הרשאת מיקרופון</string>
+	<string name="dictation_permission_ok">אפשר להכתיב. לחיצה ארוכה על 0 שוב</string>
 </resources>

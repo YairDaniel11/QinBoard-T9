@@ -119,4 +119,12 @@
 	<string name="keyboard_status_default">Step 2: choose QinBoard T9 as the keyboard used for typing.</string>
 	<string name="keyboard_status_done">QinBoard T9 is set as the default keyboard.</string>
 	<string name="add_word_button">Add</string>
+	<!-- dictation: long press on 0 in text modes -->
+	<string name="dictation_listening">Listening… (long press 0 to stop)</string>
+	<string name="dictation_nothing">Nothing was heard</string>
+	<string name="dictation_busy">The speech service is busy, try again in a moment</string>
+	<string name="dictation_failed">Dictation failed</string>
+	<string name="dictation_no_service">No speech service found. You can install the Ozer Ishi assistant (works offline)</string>
+	<string name="dictation_no_permission">Dictation needs microphone permission</string>
+	<string name="dictation_permission_ok">Done. Long press 0 again to dictate</string>
 </resources>

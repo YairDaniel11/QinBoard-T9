@@ -10,6 +10,14 @@
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="MANAGE_EXTERNAL_STORAGE" />
+    <!-- הכתבה בלחיצה ארוכה על 0 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <uses-configuration
         android:reqFiveWayNav="true"
@@ -31,6 +39,11 @@
             android:exported="true"
             android:theme="@style/Theme.QinBoard.Dialog"
         />
+        <activity
+            android:name=".MicPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".help"
             android:exported="true"

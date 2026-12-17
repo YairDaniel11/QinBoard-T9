@@ -454,6 +454,9 @@ public class TraditionalT9 extends InputMethodService implements
 	@Override
 	public void onFinishInput() {
 		super.onFinishInput();
+		if (mDictation != null) {
+			mDictation.cancel();
+		}
 		// Log.d("onFinishInput", "When is this called?");
 		if (mEditing == EDITING || mEditing == EDITING_NOSHOW) {
 			db.storeSettingInt(SETTING.LAST_LANG, mLang.id);
@@ -487,6 +490,9 @@ public class TraditionalT9 extends InputMethodService implements
 
 	@Override
 	public void onDestroy() {
+		if (mDictation != null) {
+			mDictation.cancel();
+		}
 		db.close();
 		super.onDestroy();
 	}
@@ -713,6 +719,7 @@ public class TraditionalT9 extends InputMethodService implements
 
 	private boolean mBackDownHandled = false;
 	private boolean mZeroPlusDone = false;
+	private Dictation mDictation;
 
 	// true only when there is really nothing to delete: no text before/after the cursor, no selection
 	private boolean isFieldEmpty(InputConnection ic) {
@@ -787,6 +794,19 @@ public class TraditionalT9 extends InputMethodService implements
 			}
 			launchOptions();
 			// show Options
+			return true;
+		}
+		// long press '0' in text modes = dictation ("+" stays in number mode and in phone fields)
+		if (keyCode == KeyEvent.KEYCODE_0 && (mKeyMode == MODE_LANG || mKeyMode == MODE_TEXT)) {
+			if (mKeyMode == MODE_LANG) {
+				commitTyped();
+			} else {
+				commitReset();
+			}
+			if (mDictation == null) {
+				mDictation = new Dictation(this);
+			}
+			mDictation.toggle();
 			return true;
 		}
 		if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {

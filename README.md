@@ -25,6 +25,7 @@ Dictionaries and prediction
 
 Keys and language switching
 - The hash key cycles Hebrew, English, numbers, and back to Hebrew.
+- Long press on 0 in text modes (Hebrew, English) starts dictation, and another long press stops it. It uses the speech service of the "Ozer Ishi" assistant when installed (offline), otherwise the device's default speech service. In number mode and in phone fields, long press on 0 still types "+". The first time, the keyboard asks for microphone permission.
 - Suggestions are shown right to left, with the first one pinned to the right. DPAD left moves to the next suggestion and DPAD right to the previous one.
 - Optional setting: a double press on the star key opens the special characters window (a single press switches case once, and long press is disabled).
 - The OK (center) key is passed to the foreground app when there is no text being composed.
