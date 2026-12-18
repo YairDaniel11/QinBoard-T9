@@ -29,6 +29,8 @@ final class Dictation implements RecognitionListener {
 	private final InputMethodService ime;
 	private SpeechRecognizer sr;
 	private boolean listening;
+	/** ההקשבה הנוכחית עוברת דרך העוזר (ולא דרך שירות המכשיר). */
+	private boolean viaOzer;
 
 	Dictation(InputMethodService ime) {
 		this.ime = ime;
@@ -62,6 +64,7 @@ final class Dictation implements RecognitionListener {
 		}
 		try {
 			release();
+			viaOzer = svc != null;
 			sr = svc != null ? SpeechRecognizer.createSpeechRecognizer(ime, svc) : SpeechRecognizer.createSpeechRecognizer(ime);
 			sr.setRecognitionListener(this);
 			Intent in = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -175,6 +178,10 @@ final class Dictation implements RecognitionListener {
 				break;
 			case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
 				toast(R.string.dictation_no_permission);
+				break;
+			case SpeechRecognizer.ERROR_SERVER:
+				// העוזר מחזיר את זה כשמודל ההכתבה לא מותקן אצלו (הגרסה הקלה של העוזר)
+				toast(viaOzer ? R.string.dictation_no_model : R.string.dictation_failed);
 				break;
 			default:
 				toast(R.string.dictation_failed);

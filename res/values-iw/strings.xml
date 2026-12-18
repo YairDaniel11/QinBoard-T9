@@ -128,4 +128,5 @@
 	<string name="dictation_no_service">לא נמצא שירות דיבור. אפשר להתקין את "עוזר אישי" (עובד בלי אינטרנט)</string>
 	<string name="dictation_no_permission">להכתבה צריך הרשאת מיקרופון</string>
 	<string name="dictation_permission_ok">אפשר להכתיב. לחיצה ארוכה על 0 שוב</string>
+	<string name="dictation_no_model">בעוזר חסר מודל ההכתבה (גרסה קלה). אפשר לייבא אותו בהגדרות העוזר</string>
 </resources>

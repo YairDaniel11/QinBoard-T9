@@ -127,4 +127,5 @@
 	<string name="dictation_no_service">No speech service found. You can install the Ozer Ishi assistant (works offline)</string>
 	<string name="dictation_no_permission">Dictation needs microphone permission</string>
 	<string name="dictation_permission_ok">Done. Long press 0 again to dictate</string>
+	<string name="dictation_no_model">The Ozer Ishi assistant has no dictation model (lite version). You can import it in the assistant\'s settings</string>
 </resources>
