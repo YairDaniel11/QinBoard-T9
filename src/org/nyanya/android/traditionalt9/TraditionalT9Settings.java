@@ -807,6 +807,21 @@ public class TraditionalT9Settings extends ListActivity implements
 		}
 	}
 
+	private void chooseDictationKey() {
+		new AlertDialog.Builder(this)
+				.setTitle(R.string.pref_dictation_key)
+				.setSingleChoiceItems(R.array.pref_dictation_key_entries, InputPrefs.getDictationKey(this),
+						new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog, int which) {
+								InputPrefs.setDictationKey(TraditionalT9Settings.this, which);
+								dialog.dismiss();
+							}
+						})
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
 	private void chooseStarMode() {
 		new AlertDialog.Builder(this)
 				.setTitle(R.string.pref_star_mode)
@@ -835,6 +850,8 @@ public class TraditionalT9Settings extends ListActivity implements
 			chooseCandidateFont();
 		else if (s.id.equals("pref_star_mode"))
 			chooseStarMode();
+		else if (s.id.equals("pref_dictation_key"))
+			chooseDictationKey();
 		else if (s.id.equals("loaddict"))
 			preloader(R.string.pref_loadingdict, true, false);
 		else if (s.id.equals("loaduserdict"))

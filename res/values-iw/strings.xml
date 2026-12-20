@@ -131,4 +131,13 @@
 	<string name="dictation_permission_ok">אפשר להכתיב. לחיצה ארוכה על 0 שוב</string>
 	<string name="dictation_no_model">בעוזר חסר מודל ההכתבה (גרסה קלה). אפשר לייבא אותו בהגדרות העוזר</string>
 	<string name="dictation_busy_ozer">העוזר עסוק כרגע (מקשיב או מתמלל). נסו שוב בעוד כמה שניות</string>
+	<string name="pref_dictation_key">מקש ההכתבה</string>
+	<string-array name="pref_dictation_key_entries">
+		<item>החזקה ארוכה על 0 (ברירת מחדל: 0 ארוך מקליד 0, ממשיכים להחזיק כשתי שניות להכתבה)</item>
+		<item>לחיצה ארוכה על 0 (במקום הספרה 0)</item>
+		<item>לחיצה ארוכה על OK (המקש האמצעי)</item>
+		<item>לחיצה ארוכה על # (במקום שורה חדשה)</item>
+		<item>בלי הכתבה</item>
+	</string-array>
+	<string name="dictation_release">שחרר את המקש כדי להכתיב</string>
 </resources>

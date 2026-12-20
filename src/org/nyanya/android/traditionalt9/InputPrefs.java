@@ -25,6 +25,27 @@ public final class InputPrefs {
 		return getSymbolsKey(context) == SYMBOLS_ONE_LONG;
 	}
 
+	private static final String KEY_DICTATION = "dictation_key";
+
+	/** what starts dictation in text modes */
+	public static final int DICT_HOLD_0 = 0; // default: long press 0 types 0, holding on (about 2 s) dictates
+	public static final int DICT_LONG_0 = 1; // long press 0 dictates (no digit 0)
+	public static final int DICT_LONG_OK = 2; // long press on OK (center)
+	public static final int DICT_LONG_POUND = 3; // long press on # (instead of a new line)
+	public static final int DICT_OFF = 4;
+
+	public static int getDictationKey(Context context) {
+		try {
+			return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DICTATION, DICT_HOLD_0);
+		} catch (Exception e) {
+			return DICT_HOLD_0;
+		}
+	}
+
+	public static void setDictationKey(Context context, int value) {
+		context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_DICTATION, value).apply();
+	}
+
 	public static int getSymbolsKey(Context context) {
 		try {
 			android.content.SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

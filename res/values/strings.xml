@@ -130,4 +130,13 @@
 	<string name="dictation_permission_ok">Done. Long press 0 again to dictate</string>
 	<string name="dictation_no_model">The Ozer Ishi assistant has no dictation model (lite version). You can import it in the assistant\'s settings</string>
 	<string name="dictation_busy_ozer">The assistant is busy (listening or transcribing). Try again in a few seconds</string>
+	<string name="pref_dictation_key">Dictation key</string>
+	<string-array name="pref_dictation_key_entries">
+		<item>Hold 0 (default: long press 0 types 0, keep holding about 2 seconds to dictate)</item>
+		<item>Long press 0 (instead of the digit 0)</item>
+		<item>Long press OK (center key)</item>
+		<item>Long press # (instead of a new line)</item>
+		<item>No dictation</item>
+	</string-array>
+	<string name="dictation_release">Release the key to dictate</string>
 </resources>

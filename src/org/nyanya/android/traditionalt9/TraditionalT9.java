@@ -455,7 +455,9 @@ public class TraditionalT9 extends InputMethodService implements
 	public void onFinishInput() {
 		super.onFinishInput();
 		mDictHandler.removeCallbacks(mDictStart);
-		mDictationOnUp = false;
+		mDictHandler.removeCallbacks(mZeroHold);
+		mDictUpKey = -1;
+		mZeroHeld = false;
 		if (mDictation != null) {
 			mDictation.cancel();
 		}
@@ -576,6 +578,15 @@ public class TraditionalT9 extends InputMethodService implements
 		mFirstPress = false;
 
 		if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER) {
+			if (event.getRepeatCount() > 0 && (mDictUpKey == keyCode || (isTextMode() && mEditing != EDITING_NOSHOW
+					&& !mIgnoreDPADKeyUp && InputPrefs.getDictationKey(this) == InputPrefs.DICT_LONG_OK))) {
+				// long press on OK = dictation (when released); the repeats are not passed to the app
+				if (mDictUpKey != keyCode) {
+					commitForDictation();
+					mDictUpKey = keyCode;
+				}
+				return true;
+			}
 			if (interfacehandler != null) {
 				interfacehandler.setPressed(keyCode, true);
 			} // pass-through
@@ -741,9 +752,40 @@ public class TraditionalT9 extends InputMethodService implements
 	private Dictation mDictation;
 	/** the key whose down was used by the dictation; its up (and repeats) are swallowed */
 	private int mSwallowUpKey = -1;
-	/** long press on 0 detected: start dictation when 0 is released */
-	private boolean mDictationOnUp = false;
+	/** the dictation key was held long enough: start dictation when this key is released (-1 = none) */
+	private int mDictUpKey = -1;
+	/** 0 is still held after its long press typed the digit (default dictation key: hold 0) */
+	private boolean mZeroHeld = false;
+	/** how much longer 0 must be held after the long press (which typed "0") to dictate instead */
+	private static final long ZERO_HOLD_MS = 1500;
 	private final Handler mDictHandler = new Handler();
+	private final Runnable mZeroHold = new Runnable() {
+		@Override
+		public void run() {
+			if (!mZeroHeld || currentInputConnection == null) {
+				return;
+			}
+			// held on: the "0" typed by the long press is replaced by dictation
+			CharSequence before = currentInputConnection.getTextBeforeCursor(1, 0);
+			if (before != null && "0".contentEquals(before)) {
+				currentInputConnection.deleteSurroundingText(1, 0);
+			}
+			mDictUpKey = KeyEvent.KEYCODE_0;
+			Toast.makeText(TraditionalT9.this, R.string.dictation_release, Toast.LENGTH_SHORT).show();
+		}
+	};
+
+	private boolean isTextMode() {
+		return mKeyMode == MODE_LANG || mKeyMode == MODE_TEXT;
+	}
+
+	private void commitForDictation() {
+		if (mKeyMode == MODE_LANG) {
+			commitTyped();
+		} else {
+			commitReset();
+		}
+	}
 	private final Runnable mDictStart = new Runnable() {
 		@Override
 		public void run() {
@@ -792,6 +834,22 @@ public class TraditionalT9 extends InputMethodService implements
 			return true;
 		}
 
+		// dictation key (Settings > dictation key); dictation starts when the key is released,
+		// so the click of the key is not recorded (the model hears clicks as "תודה רבה")
+		int dictKey = InputPrefs.getDictationKey(this);
+		if (isTextMode() && ((keyCode == KeyEvent.KEYCODE_0 && dictKey == InputPrefs.DICT_LONG_0)
+				|| (keyCode == KeyEvent.KEYCODE_POUND && dictKey == InputPrefs.DICT_LONG_POUND))) {
+			commitForDictation();
+			mDictUpKey = keyCode;
+			return true;
+		}
+		if (isTextMode() && keyCode == KeyEvent.KEYCODE_0 && dictKey == InputPrefs.DICT_HOLD_0) {
+			// the long press types "0" as before (below); holding on switches to dictation
+			mZeroHeld = true;
+			mDictHandler.removeCallbacks(mZeroHold);
+			mDictHandler.postDelayed(mZeroHold, ZERO_HOLD_MS);
+		}
+
 		// Log.d("onLongPress", "LONG PRESS: " + keyCode);
 		// HANDLE SPECIAL KEYS
 		if (keyCode == KeyEvent.KEYCODE_SOFT_LEFT) {
@@ -829,16 +887,6 @@ public class TraditionalT9 extends InputMethodService implements
 			}
 			launchOptions();
 			// show Options
-			return true;
-		}
-		// long press '0' in text modes = dictation ("+" stays in number mode and in phone fields)
-		if (keyCode == KeyEvent.KEYCODE_0 && (mKeyMode == MODE_LANG || mKeyMode == MODE_TEXT)) {
-			if (mKeyMode == MODE_LANG) {
-				commitTyped();
-			} else {
-				commitReset();
-			}
-			mDictationOnUp = true;
 			return true;
 		}
 		// optional: long press '1' in text modes opens the special characters window
@@ -993,10 +1041,16 @@ public class TraditionalT9 extends InputMethodService implements
 			mSwallowUpKey = -1;
 			return true;
 		}
-		// long press on 0 started dictation: start listening only after the key is released,
-		// so the click of the key is not recorded (the model hears clicks as "תודה רבה")
-		if (keyCode == KeyEvent.KEYCODE_0 && mDictationOnUp) {
-			mDictationOnUp = false;
+		if (keyCode == KeyEvent.KEYCODE_0) {
+			mZeroHeld = false;
+			mDictHandler.removeCallbacks(mZeroHold);
+		}
+		// the dictation key was held: start listening only now that it is released
+		if (mDictUpKey != -1 && keyCode == mDictUpKey) {
+			mDictUpKey = -1;
+			if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER && interfacehandler != null) {
+				interfacehandler.setPressed(keyCode, false);
+			}
 			mDictHandler.postDelayed(mDictStart, 150);
 			return true;
 		}
