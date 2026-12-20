@@ -8,6 +8,7 @@ import android.content.pm.ResolveInfo;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.speech.RecognitionListener;
 import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
@@ -31,6 +32,22 @@ final class Dictation implements RecognitionListener {
 	private boolean listening;
 	/** ההקשבה הנוכחית עוברת דרך העוזר (ולא דרך שירות המכשיר). */
 	private boolean viaOzer;
+	/** הטקסט החלקי האחרון שהגיע (מוצג בשדה כטקסט בעריכה). */
+	private String lastPartial = "";
+	/** מה שנאמר עד הלחיצה הראשונה על מקש בזמן ההקשבה; null = לא נלחץ מקש. */
+	private String atKey;
+	/** "שירות עסוק" מהעוזר: עוד כמה ניסיונות שקטים לפני שמודיעים. */
+	private int busyRetries;
+	private static final int BUSY_RETRIES = 5;
+	private static final long BUSY_RETRY_MS = 800;
+	private final Handler handler = new Handler();
+	private final Runnable retry = new Runnable() {
+		@Override public void run() {
+			if (listening) begin(false);
+		}
+	};
+	/** ביטוי שהמודל "שומע" בנקישה על מקש (בלי דיבור). */
+	private static final String PHANTOM = "(תודה|תודה רבה|תודה רבה לכם|תודה רבה לך)";
 
 	Dictation(InputMethodService ime) {
 		this.ime = ime;
@@ -44,6 +61,7 @@ final class Dictation implements RecognitionListener {
 	void toggle() {
 		if (listening) {
 			if (sr != null) sr.stopListening();
+			else cancel(); // באמצע המתנה לשירות עסוק
 			return;
 		}
 		if (Build.VERSION.SDK_INT >= 23
@@ -57,11 +75,18 @@ final class Dictation implements RecognitionListener {
 			}
 			return;
 		}
-		ComponentName svc = service();
-		if (svc == null && !SpeechRecognizer.isRecognitionAvailable(ime)) {
+		if (service() == null && !SpeechRecognizer.isRecognitionAvailable(ime)) {
 			toast(R.string.dictation_no_service);
 			return;
 		}
+		busyRetries = BUSY_RETRIES;
+		lastPartial = "";
+		atKey = null;
+		begin(true);
+	}
+
+	private void begin(boolean announce) {
+		ComponentName svc = service();
 		try {
 			release();
 			viaOzer = svc != null;
@@ -74,7 +99,7 @@ final class Dictation implements RecognitionListener {
 			in.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ime.getPackageName());
 			listening = true;
 			sr.startListening(in);
-			toast(R.string.dictation_listening);
+			if (announce) toast(R.string.dictation_listening);
 		} catch (Exception e) {
 			listening = false;
 			release();
@@ -82,8 +107,21 @@ final class Dictation implements RecognitionListener {
 		}
 	}
 
+	/**
+	 * נלחץ מקש בזמן ההקשבה: עוצרים, והטקסט נכתב לשדה. הנקישה עצמה נקלטת במיקרופון, ולכן שומרים
+	 * מה כבר נאמר עד עכשיו - "תודה רבה" שמופיע רק אחריה הוא רעש של המקש ולא דיבור.
+	 */
+	void keyPressed() {
+		if (!listening) return;
+		if (atKey == null) atKey = lastPartial;
+		handler.removeCallbacks(retry);
+		if (sr != null) sr.stopListening();
+		else cancel(); // באמצע המתנה לשירות עסוק
+	}
+
 	/** השדה נסגר או המקלדת יוצאת: מבטלים בלי לכתוב. */
 	void cancel() {
+		handler.removeCallbacks(retry);
 		if (!listening && sr == null) return;
 		listening = false;
 		InputConnection ic = ime.getCurrentInputConnection();
@@ -142,11 +180,21 @@ final class Dictation implements RecognitionListener {
 		String t = first(b);
 		InputConnection ic = ime.getCurrentInputConnection();
 		if (!listening || t == null || t.length() == 0 || ic == null) return;
+		lastPartial = t;
 		ic.setComposingText(t, 1);
 	}
 
+	/** מוריד "תודה רבה" בסוף הטקסט, אם הוא הופיע רק אחרי לחיצה על מקש (נקישה ולא דיבור). */
+	static String dropKeyPhantom(String t, String atKey) {
+		if (t == null || atKey == null) return t;
+		String tail = "(^|\\s)" + PHANTOM + "[.!?,]*\\s*$";
+		String before = atKey.trim();
+		if (before.replaceAll("[.!?,]+$", "").matches("(.*\\s)?" + PHANTOM)) return t; // נאמר באמת לפני המקש
+		return t.replaceAll(tail, "").trim();
+	}
+
 	@Override public void onResults(Bundle b) {
-		String t = first(b);
+		String t = dropKeyPhantom(first(b), atKey);
 		InputConnection ic = ime.getCurrentInputConnection();
 		boolean was = listening;
 		listening = false;
@@ -163,6 +211,13 @@ final class Dictation implements RecognitionListener {
 
 	@Override public void onError(int error) {
 		boolean was = listening;
+		if (was && error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && viaOzer && busyRetries > 0 && atKey == null) {
+			// העוזר עוד מסיים בקשה קודמת (או מקשיב במסך שלו): מנסים שוב בשקט עוד רגע
+			busyRetries--;
+			release();
+			handler.postDelayed(retry, BUSY_RETRY_MS);
+			return;
+		}
 		listening = false;
 		InputConnection ic = ime.getCurrentInputConnection();
 		if (ic != null) ic.finishComposingText();
@@ -174,7 +229,7 @@ final class Dictation implements RecognitionListener {
 				toast(R.string.dictation_nothing);
 				break;
 			case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
-				toast(R.string.dictation_busy);
+				toast(viaOzer ? R.string.dictation_busy_ozer : R.string.dictation_busy);
 				break;
 			case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
 				toast(R.string.dictation_no_permission);

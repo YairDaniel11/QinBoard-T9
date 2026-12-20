@@ -53,10 +53,11 @@
 	<string name="pref_loadingdict">טוען מילון...</string>
 	<string name="pref_candidate_theme">ערכת נושא להצעות</string>
 	<string name="pref_candidate_font">גודל פונט ההצעות</string>
-	<string name="pref_star_mode">מקש כוכבית</string>
+	<string name="pref_star_mode">פתיחת חלון התווים המיוחדים</string>
 	<string-array name="pref_star_mode_entries">
-		<item>לחיצה ארוכה (ברירת מחדל)</item>
-		<item>לחיצה כפולה (מבטלת ארוכה)</item>
+		<item>מהמקש השמאלי בלבד (ברירת מחדל, כוכבית ארוכה פותחת אייקונים)</item>
+		<item>גם בלחיצה כפולה על כוכבית (מבטלת את הכוכבית הארוכה)</item>
+		<item>גם בלחיצה ארוכה על 1 (במקום הספרה 1)</item>
 	</string-array>
 	<string name="dict_not_loaded">המילון לא נטען. פתח את ההגדרות ואשר טעינת מילון</string>
 	<string-array name="pref_candidate_font_entries">
@@ -121,7 +122,7 @@
 	<string name="keyboard_status_done">✓ QinBoard T9 מוגדרת כמקלדת ברירת המחדל.</string>
 	<string name="add_word_button">הוסף</string>
 	<!-- הכתבה: לחיצה ארוכה על 0 במצבי טקסט -->
-	<string name="dictation_listening">מקשיב… (לחיצה ארוכה על 0 עוצרת)</string>
+	<string name="dictation_listening">מקשיב… (כל מקש עוצר)</string>
 	<string name="dictation_nothing">לא נשמע כלום</string>
 	<string name="dictation_busy">שירות הדיבור עסוק, נסו שוב עוד רגע</string>
 	<string name="dictation_failed">ההכתבה נכשלה</string>
@@ -129,4 +130,5 @@
 	<string name="dictation_no_permission">להכתבה צריך הרשאת מיקרופון</string>
 	<string name="dictation_permission_ok">אפשר להכתיב. לחיצה ארוכה על 0 שוב</string>
 	<string name="dictation_no_model">בעוזר חסר מודל ההכתבה (גרסה קלה). אפשר לייבא אותו בהגדרות העוזר</string>
+	<string name="dictation_busy_ozer">העוזר עסוק כרגע (מקשיב או מתמלל). נסו שוב בעוד כמה שניות</string>
 </resources>

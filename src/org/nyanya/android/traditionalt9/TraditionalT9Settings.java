@@ -810,11 +810,11 @@ public class TraditionalT9Settings extends ListActivity implements
 	private void chooseStarMode() {
 		new AlertDialog.Builder(this)
 				.setTitle(R.string.pref_star_mode)
-				.setSingleChoiceItems(R.array.pref_star_mode_entries, InputPrefs.isStarDouble(this) ? 1 : 0,
+				.setSingleChoiceItems(R.array.pref_star_mode_entries, InputPrefs.getSymbolsKey(this),
 						new DialogInterface.OnClickListener() {
 							@Override
 							public void onClick(DialogInterface dialog, int which) {
-								InputPrefs.setStarDouble(TraditionalT9Settings.this, which == 1);
+								InputPrefs.setSymbolsKey(TraditionalT9Settings.this, which);
 								dialog.dismiss();
 							}
 						})

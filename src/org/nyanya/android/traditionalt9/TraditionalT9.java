@@ -454,6 +454,8 @@ public class TraditionalT9 extends InputMethodService implements
 	@Override
 	public void onFinishInput() {
 		super.onFinishInput();
+		mDictHandler.removeCallbacks(mDictStart);
+		mDictationOnUp = false;
 		if (mDictation != null) {
 			mDictation.cancel();
 		}
@@ -514,7 +516,10 @@ public class TraditionalT9 extends InputMethodService implements
 				candidatesEnd);
 		// the app (or the system) may mark the word under the cursor as "composing" (highlighted);
 		// we are not composing anything, so release it: delete/typing then act on the cursor only
-		if (mComposing.length() == 0 && mComposingI.length() == 0 && candidatesStart >= 0
+		// (but not the dictation's live text: releasing it would commit it, and the final text would be
+		// written again after it - "שלום שלום")
+		boolean dictating = mDictation != null && mDictation.isListening();
+		if (!dictating && mComposing.length() == 0 && mComposingI.length() == 0 && candidatesStart >= 0
 				&& candidatesStart != candidatesEnd && currentInputConnection != null) {
 			currentInputConnection.finishComposingText();
 		}
@@ -701,6 +706,20 @@ public class TraditionalT9 extends InputMethodService implements
 			event = key;
 		}
 
+		// while dictating: any key stops it (the text is written), BACK cancels it; the key itself does nothing else
+		if (mSwallowUpKey == keyCode) {
+			return true;
+		}
+		if (mDictation != null && mDictation.isListening()) {
+			mSwallowUpKey = keyCode;
+			if (keyCode == KeyEvent.KEYCODE_BACK) {
+				mDictation.cancel();
+			} else {
+				mDictation.keyPressed();
+			}
+			return true;
+		}
+
 		if (!onKeyDown_(keyCode, event)) {
 			if (key == null || keyRemap) {
 				return false;
@@ -720,6 +739,22 @@ public class TraditionalT9 extends InputMethodService implements
 	private boolean mBackDownHandled = false;
 	private boolean mZeroPlusDone = false;
 	private Dictation mDictation;
+	/** the key whose down was used by the dictation; its up (and repeats) are swallowed */
+	private int mSwallowUpKey = -1;
+	/** long press on 0 detected: start dictation when 0 is released */
+	private boolean mDictationOnUp = false;
+	private final Handler mDictHandler = new Handler();
+	private final Runnable mDictStart = new Runnable() {
+		@Override
+		public void run() {
+			if (mDictation == null) {
+				mDictation = new Dictation(TraditionalT9.this);
+			}
+			if (!mDictation.isListening() && currentInputConnection != null) {
+				mDictation.toggle();
+			}
+		}
+	};
 
 	// true only when there is really nothing to delete: no text before/after the cursor, no selection
 	private boolean isFieldEmpty(InputConnection ic) {
@@ -803,10 +838,18 @@ public class TraditionalT9 extends InputMethodService implements
 			} else {
 				commitReset();
 			}
-			if (mDictation == null) {
-				mDictation = new Dictation(this);
+			mDictationOnUp = true;
+			return true;
+		}
+		// optional: long press '1' in text modes opens the special characters window
+		if (keyCode == KeyEvent.KEYCODE_1 && (mKeyMode == MODE_LANG || mKeyMode == MODE_TEXT)
+				&& InputPrefs.isOneLongSymbols(this)) {
+			if (mKeyMode == MODE_LANG) {
+				commitTyped();
+			} else {
+				commitReset();
 			}
-			mDictation.toggle();
+			showSymbolPage();
 			return true;
 		}
 		if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
@@ -944,6 +987,18 @@ public class TraditionalT9 extends InputMethodService implements
 		if (key != null) {
 			keyCode = key.getKeyCode();
 			event = key;
+		}
+
+		if (mSwallowUpKey == keyCode) {
+			mSwallowUpKey = -1;
+			return true;
+		}
+		// long press on 0 started dictation: start listening only after the key is released,
+		// so the click of the key is not recorded (the model hears clicks as "תודה רבה")
+		if (keyCode == KeyEvent.KEYCODE_0 && mDictationOnUp) {
+			mDictationOnUp = false;
+			mDictHandler.postDelayed(mDictStart, 150);
+			return true;
 		}
 
 		if (!onKeyUp_(keyCode, event)) {
@@ -1341,7 +1396,7 @@ public class TraditionalT9 extends InputMethodService implements
 			showSymbolPage();
 		} else {
 			mStarPending = true;
-			mStarHandler.postDelayed(mStarRunnable, 350);
+			mStarHandler.postDelayed(mStarRunnable, 550); // slow keypads deliver the second press late
 		}
 	}
 
